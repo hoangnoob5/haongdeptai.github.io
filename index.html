@@ -3,238 +3,289 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft</title>
+    <title>Minecraft JS - Bản Hoàn Chỉnh</title>
     <style>
-        :root {
-            --mc-green: #5eb839;
-            --mc-dark-green: #3e8024;
-            --mc-black: #0a0a0a;
-            --mc-gray: #1a1a1a;
-            --mc-text-gray: #b0b0b0;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; user-select: none; background: #000; }
+        canvas { display: block; }
+        /* Giao diện Menu chính */
+        #gui { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; background: rgba(0,0,0,0.85); padding: 40px; border-radius: 15px; text-align: center; z-index: 100; border: 2px solid #555; backdrop-filter: blur(10px); }
+        #gui h1 { margin-top: 0; letter-spacing: 5px; color: #8cf55d; text-shadow: 2px 2px #000; }
+        #gui button { padding: 15px 30px; cursor: pointer; font-weight: bold; background: #4e7a31; color: white; border: none; border-radius: 5px; font-size: 18px; transition: 0.3s; margin-top: 20px; box-shadow: 0 4px 0 #2d4d1a; }
+        #gui button:hover { background: #5a8d39; transform: translateY(-2px); }
         
-        body { 
-            background-color: var(--mc-black); 
-            color: #eee; 
-            line-height: 1.6;
-            overflow-x: hidden;
-            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), 
-                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-            background-size: 30px 30px;
-        }
-
-        /* --- NAVIGATION --- */
-        nav {
-            background: rgba(0, 0, 0, 0.95);
-            padding: 15px 10%;
-            display: flex; justify-content: space-between; align-items: center;
-            position: fixed; width: 100%; top: 0; z-index: 1000;
-            border-bottom: 4px solid var(--mc-green);
-        }
-        .logo-nav { font-weight: 900; color: var(--mc-green); font-size: 1.5rem; letter-spacing: 2px; }
-        nav ul { display: flex; list-style: none; }
-        nav ul li a { color: #fff; text-decoration: none; padding: 10px 20px; cursor: pointer; transition: 0.3s; font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
-        nav ul li a:hover, nav ul li a.active { color: var(--mc-green); }
-
-        /* --- LAYOUT --- */
-        section { display: none; padding: 120px 10% 80px; min-height: 100vh; animation: fadeIn 0.6s ease; }
-        section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- TRANG CHỦ --- */
-        #home {
-            height: 100vh;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center;
-        }
-        .minecraft-main-title {
-            font-size: clamp(3.5rem, 12vw, 8rem);
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 12px;
-            margin-bottom: 5px;
-            text-shadow: 0 1px 0 #bbb, 0 8px 0 #444, 0 15px 30px rgba(0,0,0,0.8);
-        }
-        .subtitle { font-size: 1.4rem; color: var(--mc-green); font-weight: 300; letter-spacing: 6px; text-transform: uppercase; margin-bottom: 40px; }
+        /* Màn hình khi chết */
+        #deathScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(139, 0, 0, 0.7); display: none; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 200; backdrop-filter: grayscale(1); }
+        #deathScreen h1 { font-size: 64px; text-shadow: 4px 4px #000; color: #ff4444; margin: 0; }
+        #deathScreen button { padding: 15px 40px; font-size: 20px; background: #fff; color: #8b0000; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 30px; }
         
-        .gaming-banner {
-            width: 100%; max-width: 900px; height: auto;
-            border: 4px solid #333; border-radius: 12px; margin-bottom: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-        }
-
-        /* --- NỘI DUNG CHI TIẾT --- */
-        .content-block {
-            background: var(--mc-gray);
-            padding: 40px;
-            border-radius: 15px;
-            margin: 40px 0;
-            border-left: 5px solid var(--mc-green);
-        }
-        .content-block h2 { color: var(--mc-green); margin-bottom: 20px; font-size: 2rem; }
-        .content-block p { color: var(--mc-text-gray); font-size: 1.1rem; margin-bottom: 15px; text-align: justify; }
-
-        /* --- CARDS & GRID --- */
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; margin-top: 50px; }
-        .card { 
-            background: #111; border: 1px solid #333; 
-            overflow: hidden; border-radius: 12px; transition: 0.4s;
-            display: flex; flex-direction: column;
-        }
-        .card:hover { border-color: var(--mc-green); transform: translateY(-15px); }
-        .card img { width: 100%; height: 230px; object-fit: cover; }
-        .card-body { padding: 25px; flex-grow: 1; }
-        .card-body h3 { color: var(--mc-green); margin-bottom: 15px; font-size: 1.5rem; }
-        .card-body ul { list-style: none; margin-top: 15px; }
-        .card-body ul li { font-size: 0.9rem; color: #888; margin-bottom: 8px; display: flex; align-items: center; }
-        .card-body ul li::before { content: "■"; color: var(--mc-green); margin-right: 10px; font-size: 0.7rem; }
-
-        .video-wrapper {
-            position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
-            border: 8px solid #222; border-radius: 15px; margin: 40px 0;
-        }
-        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-
-        .btn-action {
-            background: var(--mc-green); color: white; padding: 20px 50px;
-            border: none; font-weight: bold; font-size: 1.1rem; cursor: pointer;
-            text-transform: uppercase; border-radius: 5px;
-            box-shadow: 0 6px 0 var(--mc-dark-green);
-        }
-        .btn-action:active { transform: translateY(4px); box-shadow: none; }
-
-        footer { text-align: center; padding: 60px; border-top: 1px solid #222; color: #666; font-size: 0.9rem; }
+        /* Tâm ngắm và Hotbar */
+        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 24px; pointer-events: none; z-index: 50; opacity: 0.8; }
+        #hotbar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(0,0,0,0.5); padding: 8px; border-radius: 4px; z-index: 50; border: 2px solid #333; }
+        .slot { width: 54px; height: 54px; background: rgba(255,255,255,0.1); border: 4px solid #777; display: flex; align-items: center; justify-content: center; position: relative; }
+        .slot.active { border-color: #fff; background: rgba(255,255,255,0.2); }
+        .count { position: absolute; bottom: 2px; right: 4px; color: #fff; font-size: 14px; font-weight: bold; text-shadow: 2px 2px #000; }
+        .block-preview { width: 34px; height: 34px; border: 1px solid rgba(0,0,0,0.3); }
     </style>
 </head>
 <body>
 
-    <nav>
-        <div class="logo-nav">MINECRAFT</div>
-        <ul>
-            <li><a onclick="showPage('home')" id="link-home" class="active">Trang Chủ</a></li>
-            <li><a onclick="showPage('gameplay')" id="link-gameplay">Lối Chơi</a></li>
-            <li><a onclick="showPage('world')" id="link-world">Thế Giới</a></li>
-        </ul>
-    </nav>
+<div id="crosshair">+</div>
 
-    <section id="home" class="active" style="display: flex;">
-        <h1 class="minecraft-main-title">Minecraft</h1>
-        <p class="subtitle">Thế Giới Của Những Khối Vuông</p>
-        <img src="https://hoanghamobile.com/tin-tuc/wp-content/uploads/2024/06/anh-minecraft.jpg" class="gaming-banner">
-        <div style="max-width: 800px; margin-top: 20px;">
-            <p style="color: #888; margin-bottom: 30px;">Chào mừng bạn đến với thế giới Minecraft. Tại đây, giới hạn duy nhất là trí tưởng tượng của bạn. Hãy bắt đầu hành trình từ những công cụ bằng gỗ thô sơ đến việc xây dựng những vương quốc hùng vĩ.</p>
-            <button class="btn-action" onclick="showPage('gameplay')">Khám Phá Ngay</button>
-        </div>
-    </section>
+<div id="gui">
+    <h1>MINECRAFT JS</h1>
+    <p><b>W, A, S, D</b>: Di chuyển | <b>Chuột Trái</b>: Phá | <b>Chuột Phải</b>: Đặt</p>
+    <p><b>Phím 1-9</b>: Chọn ô đồ | <b>ESC</b>: Mở Menu</p>
+    <button id="playBtn">VÀO THẾ GIỚI</button>
+</div>
 
-    <section id="gameplay">
-        <div class="content-block">
-            <h2>Hành Trình Chinh Phục</h2>
-            <p>Minecraft không chỉ là một trò chơi xây dựng, nó là một trải nghiệm mô phỏng cuộc sống trong một thế giới hoàn toàn khác biệt. Người chơi bắt đầu hành trình của mình bằng việc khai thác các khối tài nguyên cơ bản như gỗ, đất và đá để tạo ra những công cụ đầu tiên.</p>
-            <p>Thử thách thực sự mới bắt đầu khi màn đêm buông xuống. Bạn sẽ phải học cách chế tạo vũ khí, xây dựng pháo đài và quản lý nguồn thức ăn để duy trì sự sống trong thế giới này.</p>
-        </div>
+<div id="deathScreen">
+    <h1>BẠN ĐÃ CHẾT!</h1>
+    <button id="respawnBtn">HỒI SINH</button>
+</div>
 
-        <div class="video-wrapper">
-            <iframe src="https://www.youtube.com/embed/MmB9b5njVbA" allowfullscreen></iframe>
-        </div>
+<div id="hotbar">
+    <div class="slot active" data-index="0"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="1"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="2"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="3"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="4"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="5"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="6"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="7"><div class="block-preview"></div><span class="count"></span></div>
+    <div class="slot" data-index="8"><div class="block-preview"></div><span class="count"></span></div>
+</div>
 
-        <div class="grid">
-            <div class="card">
-                <img src="https://genk.mediacdn.vn/2018/5/9/9-1525884205241871606036.jpg" alt="Sinh Tồn">
-                <div class="card-body">
-                    <h3>CHẾ ĐỘ SINH TỒN</h3>
-                    <p>Thử thách bản lĩnh cá nhân trong môi trường khắc nghiệt.</p>
-                    <ul>
-                        <li>Quản lý thanh máu và độ đói liên tục.</li>
-                        <li>Thu thập kinh nghiệm để phù phép trang bị.</li>
-                        <li>Chiến đấu với Boss và khám phá hầm ngục.</li>
-                        <li>Thu thập các loại quặng hiếm như Kim cương.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="card">
-                <img src="https://congngheviet.com/wp-content/uploads/2023/02/minecraft-gamemode-switcher.jpg" alt="Sáng Tạo">
-                <div class="card-body">
-                    <h3>CHẾ ĐỘ SÁNG TẠO</h3>
-                    <p>Nơi các kiến trúc sư vĩ đại hiện thực hóa giấc mơ.</p>
-                    <ul>
-                        <li>Tài nguyên vô hạn, không giới hạn số lượng khối.</li>
-                        <li>Khả năng bay lượn để quan sát toàn cảnh.</li>
-                        <li>Bất tử trước mọi sát thương từ quái vật.</li>
-                        <li>Sử dụng Redstone để tạo ra các cỗ máy.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.150.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.150.0/examples/jsm/" } }
+</script>
 
-    <section id="world">
-        <div class="content-block">
-            <h2>Đa Vũ Trụ Kỳ Diệu</h2>
-            <p>Thế giới Minecraft được chia thành nhiều chiều không gian khác nhau, mỗi nơi mang một đặc điểm khí hậu, địa hình và hệ sinh thái riêng biệt. Từ Overworld xanh mát đến Nether rực lửa và The End tĩnh lặng.</p>
-        </div>
+<script type="module">
+import * as THREE from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-        <div class="grid">
-            <div class="card">
-                <img src="https://img.tripi.vn/cdn-cgi/image/width=700,height=700/https://gcs.tripi.vn/public-tripi/tripi-feed/img/479202XVb/anh-mo-ta.png" alt="Overworld">
-                <div class="card-body">
-                    <h3>OVERWORLD</h3>
-                    <p>Môi trường sống chính của các sinh vật hiền lành.</p>
-                    <ul>
-                        <li>Hơn 60 quần xã sinh vật khác nhau.</li>
-                        <li>Hệ thống hang động và mỏ bỏ hoang.</li>
-                        <li>Các ngôi làng nơi bạn có thể giao thương.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="card">
-                <img src="https://i.ytimg.com/vi/3Ox0dtG68Ww/maxresdefault.jpg" alt="The End">
-                <div class="card-body">
-                    <h3>THE END</h3>
-                    <p>Điểm dừng chân cuối cùng của mọi chiến binh.</p>
-                    <ul>
-                        <li>Nơi trú ngụ của Rồng Ender huyền thoại.</li>
-                        <li>Thành phố End City với kho báu Elytra.</li>
-                        <li>Quần thể đá End Stone đặc trưng.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="card">
-                <img src="https://i.ytimg.com/vi/_yo7Q_JuKH4/maxresdefault.jpg" alt="Nether">
-                <div class="card-body">
-                    <h3>THE NETHER</h3>
-                    <p>Vương quốc lửa với những dòng nham thạch nóng chảy.</p>
-                    <ul>
-                        <li>Khai thác thạch anh và mảnh vụn Netherite.</li>
-                        <li>Lâu đài Bastion và pháo đài Nether.</li>
-                        <li>Hệ thống cổng dịch chuyển chiều không gian.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
+/* ================= CẤU HÌNH & KHỞI TẠO ================= */
+const WORLD_RADIUS = 30;
+const WORLD_DEPTH = 10;
+const VOID_Y = -15;
 
-    <footer>
-        <p>© 2026 Minecraft</p>
-    </footer>
+const TYPES = {
+    GRASS:  { color: 0x4e7a31, drop: 'DIRT' },
+    DIRT:   { color: 0x8b5a2b, drop: 'DIRT' },
+    STONE:  { color: 0x777777, drop: 'STONE' },
+    WOOD:   { color: 0x6b4226, drop: 'WOOD' },
+    LEAVES: { color: 0x2d5a27, drop: 'LEAVES' }
+};
 
-    <script>
-        function showPage(pageId) {
-            const sections = document.querySelectorAll('section');
-            sections.forEach(s => {
-                s.classList.remove('active');
-                s.style.display = 'none';
-            });
-            const selected = document.getElementById(pageId);
-            selected.classList.add('active');
-            selected.style.display = (pageId === 'home') ? 'flex' : 'block';
-            document.querySelectorAll('nav ul li a').forEach(a => a.classList.remove('active'));
-            const activeLink = document.querySelector(`a[onclick="showPage('${pageId}')"]`);
-            if(activeLink) activeLink.classList.add('active');
-            window.scrollTo({top: 0, behavior: 'smooth'});
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x72a0e5);
+scene.fog = new THREE.Fog(0x72a0e5, 20, 50);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new PointerLockControls(camera, document.body);
+const blocks = [];
+const inventory = new Array(9).fill(null).map(() => ({ typeKey: null, count: 0 }));
+let selectedSlot = 0;
+let move = { f: false, b: false, l: false, r: false };
+let yVel = 0, canJump = false;
+
+/* ================= XỬ LÝ MENU (FIXED) ================= */
+const gui = document.getElementById('gui');
+const playBtn = document.getElementById('playBtn');
+
+playBtn.onclick = () => controls.lock();
+
+// Lắng nghe sự kiện Khóa chuột để ẩn/hiện Menu
+controls.addEventListener('lock', () => {
+    gui.style.display = 'none';
+});
+
+controls.addEventListener('unlock', () => {
+    gui.style.display = 'block';
+    playBtn.innerText = 'TIẾP TỤC CHƠI';
+});
+
+document.getElementById('respawnBtn').onclick = () => {
+    camera.position.set(0, 5, 10);
+    yVel = 0;
+    document.getElementById('deathScreen').style.display = 'none';
+    controls.lock();
+};
+
+/* ================= TẠO THẾ GIỚI ================= */
+function createBlock(x, y, z, typeKey) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1), 
+        new THREE.MeshLambertMaterial({ color: TYPES[typeKey].color })
+    );
+    mesh.position.set(Math.round(x), Math.round(y), Math.round(z));
+    mesh.userData = { typeKey };
+    scene.add(mesh);
+    blocks.push(mesh);
+}
+
+// Tạo địa hình
+for(let x = -WORLD_RADIUS/2; x < WORLD_RADIUS/2; x++) {
+    for(let z = -WORLD_RADIUS/2; z < WORLD_RADIUS/2; z++) {
+        createBlock(x, 0, z, 'GRASS');
+        for(let y = -1; y >= -WORLD_DEPTH; y--) createBlock(x, y, z, 'STONE');
+    }
+}
+
+// Tạo cây ngẫu nhiên
+function spawnTree(x, z) {
+    const h = 4 + Math.floor(Math.random() * 2);
+    for(let y = 1; y <= h; y++) createBlock(x, y, z, 'WOOD');
+    for(let lx=-2; lx<=2; lx++)
+        for(let lz=-2; lz<=2; lz++)
+            for(let ly=0; ly<=2; ly++)
+                if(Math.abs(lx)+Math.abs(lz)+Math.abs(ly) < 4) 
+                    createBlock(x+lx, h+ly, z+lz, 'LEAVES');
+}
+for(let i=0; i<10; i++) spawnTree(Math.floor(Math.random()*20-10), Math.floor(Math.random()*20-10));
+
+/* ================= VẬT LÝ & TƯƠNG TÁC ================= */
+function checkCollision(x, y, z) {
+    for (let b of blocks) {
+        if (Math.abs(x - b.position.x) < 0.7 && 
+            Math.abs(y - b.position.y) < 1.2 && 
+            Math.abs(z - b.position.z) < 0.7) return true;
+    }
+    return false;
+}
+
+const highlight = new THREE.Mesh(
+    new THREE.BoxGeometry(1.01, 1.01, 1.01), 
+    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })
+);
+scene.add(highlight);
+
+const raycaster = new THREE.Raycaster();
+raycaster.far = 8; // Tầm với 8 block
+
+window.addEventListener('mousedown', (e) => {
+    if (!controls.isLocked) return;
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const intersects = raycaster.intersectObjects(blocks);
+
+    if (intersects.length > 0) {
+        const target = intersects[0];
+        if (e.button === 0) { // CHUỘT TRÁI: PHÁ
+            const typeKey = target.object.userData.typeKey;
+            const drop = TYPES[typeKey].drop;
+            let slot = inventory.find(s => s.typeKey === drop) || inventory.find(s => s.count === 0);
+            if(slot) { 
+                slot.typeKey = drop; 
+                slot.count++; 
+                updateUI(); 
+            }
+            scene.remove(target.object);
+            blocks.splice(blocks.indexOf(target.object), 1);
+        } 
+        else if (e.button === 2) { // CHUỘT PHẢI: ĐẶT
+            const slot = inventory[selectedSlot];
+            if (slot && slot.count > 0) {
+                // Tính toán vị trí đặt block mới dựa trên mặt của block bị chạm
+                const pos = new THREE.Vector3().copy(target.object.position).add(target.face.normal);
+                
+                // Kiểm tra xem vị trí đặt có trùng với người chơi không
+                const pPos = new THREE.Vector3(Math.round(camera.position.x), Math.round(camera.position.y), Math.round(camera.position.z));
+                const pFeet = new THREE.Vector3(Math.round(camera.position.x), Math.round(camera.position.y - 1), Math.round(camera.position.z));
+                
+                if (!pos.equals(pPos) && !pos.equals(pFeet)) {
+                    createBlock(pos.x, pos.y, pos.z, slot.typeKey);
+                    slot.count--; 
+                    updateUI();
+                }
+            }
         }
-    </script>
+    }
+});
+
+function updateUI() {
+    document.querySelectorAll('.slot').forEach((s, i) => {
+        s.classList.toggle('active', i === selectedSlot);
+        const inv = inventory[i];
+        const preview = s.querySelector('.block-preview');
+        if (inv && inv.count > 0) {
+            preview.style.background = '#' + TYPES[inv.typeKey].color.toString(16).padStart(6, '0');
+            s.querySelector('.count').innerText = inv.count;
+        } else {
+            preview.style.background = 'transparent';
+            s.querySelector('.count').innerText = '';
+        }
+    });
+}
+
+/* ================= ĐIỀU KHIỂN BÀN PHÍM ================= */
+document.onkeydown = (e) => {
+    if (e.code === 'KeyW') move.f = true; if (e.code === 'KeyS') move.b = true;
+    if (e.code === 'KeyA') move.l = true; if (e.code === 'KeyD') move.r = true;
+    if (e.code === 'Space' && canJump) yVel = 0.15;
+    if (e.key >= '1' && e.key <= '9') { selectedSlot = parseInt(e.key) - 1; updateUI(); }
+};
+document.onkeyup = (e) => {
+    if (e.code === 'KeyW') move.f = false; if (e.code === 'KeyS') move.b = false;
+    if (e.code === 'KeyA') move.l = false; if (e.code === 'KeyD') move.r = false;
+};
+
+/* ================= VÒNG LẶP RENDER ================= */
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+camera.position.set(0, 5, 10);
+
+function animate() {
+    requestAnimationFrame(animate);
+    if (controls.isLocked) {
+        // Kiểm tra rơi xuống vực
+        if (camera.position.y < VOID_Y) { 
+            controls.unlock(); 
+            document.getElementById('deathScreen').style.display = 'flex'; 
+        }
+
+        // Xử lý di chuyển
+        let dir = new THREE.Vector3(); 
+        camera.getWorldDirection(dir); 
+        dir.y = 0; 
+        dir.normalize();
+        let right = new THREE.Vector3().crossVectors(camera.up, dir).normalize();
+        
+        let speed = 0.12;
+        if (move.f) { if(!checkCollision(camera.position.x + dir.x*speed, camera.position.y-0.9, camera.position.z + dir.z*speed)) { camera.position.x += dir.x*speed; camera.position.z += dir.z*speed; } }
+        if (move.b) { if(!checkCollision(camera.position.x - dir.x*speed, camera.position.y-0.9, camera.position.z - dir.z*speed)) { camera.position.x -= dir.x*speed; camera.position.z -= dir.z*speed; } }
+        if (move.l) { if(!checkCollision(camera.position.x + right.x*speed, camera.position.y-0.9, camera.position.z + right.z*speed)) { camera.position.x += right.x*speed; camera.position.z += right.z*speed; } }
+        if (move.r) { if(!checkCollision(camera.position.x - right.x*speed, camera.position.y-0.9, camera.position.z - right.z*speed)) { camera.position.x -= right.x*speed; camera.position.z -= right.z*speed; } }
+
+        // Trọng lực và Nhảy
+        yVel -= 0.008;
+        if (!checkCollision(camera.position.x, camera.position.y + yVel - 0.9, camera.position.z)) { 
+            camera.position.y += yVel; 
+            canJump = false; 
+        } else { 
+            if (yVel < 0) canJump = true; 
+            yVel = 0; 
+        }
+
+        // Cập nhật Highlight block đang nhìn vào
+        raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+        const intersects = raycaster.intersectObjects(blocks);
+        if (intersects.length > 0) { 
+            highlight.position.copy(intersects[0].object.position); 
+            highlight.visible = true; 
+        } else highlight.visible = false;
+    }
+    renderer.render(scene, camera);
+}
+animate();
+
+window.oncontextmenu = e => e.preventDefault();
+window.onresize = () => { 
+    camera.aspect = window.innerWidth/window.innerHeight; 
+    camera.updateProjectionMatrix(); 
+    renderer.setSize(window.innerWidth, window.innerHeight); 
+};
+</script>
 </body>
 </html>
